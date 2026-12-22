@@ -1,22 +1,19 @@
 // sdk/test/verifyOffChain.test.ts
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-import { VerificationKey } from "../src/types";
+import { SnarkjsProof, VerificationKey } from "../src/types";
 import { verifyOffChain } from "../src/verifyOffChain";
-import {
-  VALID_PUBLIC_SIGNALS,
-  VALID_SNARKJS_PROOF,
-  tamperedProofAHex
-} from "./fixtures";
+import { VALID_PUBLIC_SIGNALS, VALID_SNARKJS_PROOF, tamperedProofAHex } from "./fixtures";
 
 function loadVerificationKey(): VerificationKey {
   const vkPath = path.resolve(
     __dirname,
     "../../circuits/poseidon_preimage/setup/verification_key.json"
   );
-  return require(vkPath) as VerificationKey;
+  return JSON.parse(fs.readFileSync(vkPath, "utf8")) as VerificationKey;
 }
 
 function g1FromHex(hex: string): [string, string, string] {
@@ -58,45 +55,37 @@ test("verifyOffChain throws for non-groth16 proof", async () => {
         VALID_PUBLIC_SIGNALS,
         VK
       ),
-    (error: unknown) =>
-      error instanceof Error && error.message.includes("Groth16")
+    (error: unknown) => error instanceof Error && error.message.includes("Groth16")
   );
 });
 
 test("verifyOffChain throws for null proof", async () => {
   await assert.rejects(
-    () => verifyOffChain(null as unknown as any, VALID_PUBLIC_SIGNALS, VK),
+    () => verifyOffChain(null as unknown as SnarkjsProof, VALID_PUBLIC_SIGNALS, VK),
     (error: unknown) => error instanceof Error
   );
 });
 
 test("verifyOffChain throws for missing pi_a", async () => {
-  const badProof = { ...VALID_SNARKJS_PROOF, pi_a: null as unknown as any };
+  const badProof = { ...VALID_SNARKJS_PROOF, pi_a: null as unknown as SnarkjsProof["pi_a"] };
   await assert.rejects(
     () => verifyOffChain(badProof, VALID_PUBLIC_SIGNALS, VK),
-    (error: unknown) =>
-      error instanceof Error && error.message.includes("pi_a")
+    (error: unknown) => error instanceof Error && error.message.includes("pi_a")
   );
 });
 
 test("verifyOffChain throws for non-array publicSignals", async () => {
   await assert.rejects(
     () => verifyOffChain(VALID_SNARKJS_PROOF, "bad" as unknown as string[], VK),
-    (error: unknown) =>
-      error instanceof Error && error.message.includes("publicSignals")
+    (error: unknown) => error instanceof Error && error.message.includes("publicSignals")
   );
 });
 
 test("verifyOffChain throws for null verificationKey", async () => {
   await assert.rejects(
     () =>
-      verifyOffChain(
-        VALID_SNARKJS_PROOF,
-        VALID_PUBLIC_SIGNALS,
-        null as unknown as VerificationKey
-      ),
-    (error: unknown) =>
-      error instanceof Error && error.message.includes("verificationKey")
+      verifyOffChain(VALID_SNARKJS_PROOF, VALID_PUBLIC_SIGNALS, null as unknown as VerificationKey),
+    (error: unknown) => error instanceof Error && error.message.includes("verificationKey")
   );
 });
 
@@ -107,7 +96,6 @@ test("verifyOffChain throws for non-groth16 verificationKey", async () => {
         ...VK,
         protocol: "plonk"
       }),
-    (error: unknown) =>
-      error instanceof Error && error.message.includes("verificationKey")
+    (error: unknown) => error instanceof Error && error.message.includes("verificationKey")
   );
 });

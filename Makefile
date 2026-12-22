@@ -18,6 +18,7 @@ help:
 	@echo "  make clean         Remove generated build artifacts and node_modules"
 
 install:
+	npm install
 	npm install --prefix sdk
 	npm install --prefix demo
 

@@ -13,6 +13,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npm run lint --workspace=sdk
+      - run: npm run format --workspace=sdk -- --check
       - run: npm test --workspace=sdk
       # `npm test` builds the SDK first, so dist/browser exists by now.
       - name: Check browser bundle size
@@ -28,6 +30,7 @@ jobs:
       - run: npm install
       - run: npm run build --workspace=sdk
       - run: npm run lint --workspace=demo
+      - run: npm run format --workspace=demo -- --check
 
   contract:
     runs-on: ubuntu-latest

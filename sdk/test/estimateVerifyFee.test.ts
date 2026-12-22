@@ -12,22 +12,20 @@ import { BASE_FEE, Keypair, xdr } from "@stellar/stellar-sdk";
 
 import { estimateVerifyFee } from "../src/verify";
 import { SorobanZkError, SorobanZkErrorCode, TESTNET, VerifyOptions } from "../src/types";
+import { InvokeTransaction, StubbableRpc } from "./fixtures";
 
 import * as stellarSdk from "@stellar/stellar-sdk";
 
 const STUB_PASSPHRASE = "Test SDF Network ; September 2015";
 const STUB_KEYPAIR = Keypair.fromRawEd25519Seed(Buffer.alloc(32, 7));
 
-function withStubbedServer(
-  stubFactory: () => object,
-  fn: () => Promise<void>
-): Promise<void> {
-  const original = (stellarSdk.rpc as any).Server;
-  (stellarSdk.rpc as any).Server = function () {
+function withStubbedServer(stubFactory: () => object, fn: () => Promise<void>): Promise<void> {
+  const original = (stellarSdk.rpc as StubbableRpc).Server;
+  (stellarSdk.rpc as StubbableRpc).Server = function () {
     return stubFactory();
   };
   return fn().finally(() => {
-    (stellarSdk.rpc as any).Server = original;
+    (stellarSdk.rpc as StubbableRpc).Server = original;
   });
 }
 
@@ -49,7 +47,7 @@ function buildStub(simResult: object, capturedArgs: { args?: xdr.ScVal[] } = {})
   return {
     getNetwork: async () => ({ passphrase: STUB_PASSPHRASE }),
     getAccount: async (id: string) => new stellarSdk.Account(id, "0"),
-    simulateTransaction: async (tx: any) => {
+    simulateTransaction: async (tx: InvokeTransaction) => {
       const op = tx.operations[0];
       capturedArgs.args = op.func.invokeContract.args;
       return simResult;
@@ -114,14 +112,11 @@ test("estimateVerifyFee throws a typed SorobanZkError for a simulation failure",
   await withStubbedServer(
     () => buildStub(makeErrorSimResult("HostError: Error(Contract, #4)")),
     async () => {
-      await assert.rejects(
-        estimateVerifyFee(DEFAULT_OPTS),
-        (err: unknown) => {
-          assert.ok(err instanceof SorobanZkError);
-          assert.equal(err.code, SorobanZkErrorCode.PROOF_EXPIRED);
-          return true;
-        }
-      );
+      await assert.rejects(estimateVerifyFee(DEFAULT_OPTS), (err: unknown) => {
+        assert.ok(err instanceof SorobanZkError);
+        assert.equal(err.code, SorobanZkErrorCode.PROOF_EXPIRED);
+        return true;
+      });
     }
   );
 });
@@ -129,14 +124,11 @@ test("estimateVerifyFee throws a typed SorobanZkError for a simulation failure",
 test("estimateVerifyFee throws INVALID_PROOF_FORMAT when neither calldata nor bundle is given", async () => {
   const { calldata, ...withoutCalldata } = DEFAULT_OPTS;
 
-  await assert.rejects(
-    estimateVerifyFee(withoutCalldata as VerifyOptions),
-    (err: unknown) => {
-      assert.ok(err instanceof SorobanZkError);
-      assert.equal(err.code, SorobanZkErrorCode.INVALID_PROOF_FORMAT);
-      return true;
-    }
-  );
+  await assert.rejects(estimateVerifyFee(withoutCalldata as VerifyOptions), (err: unknown) => {
+    assert.ok(err instanceof SorobanZkError);
+    assert.equal(err.code, SorobanZkErrorCode.INVALID_PROOF_FORMAT);
+    return true;
+  });
 });
 
 test("estimateVerifyFee and EstimateVerifyFeeResult are exported from the SDK entry point", async () => {

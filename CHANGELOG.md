@@ -130,6 +130,7 @@ sense.
 - **docs**: `docs/circuit-auditing.md`, a guide and PR checklist for finding
   soundness bugs in circuits, with an audit of `poseidon_preimage`.
 - **infra**: CodeQL static analysis for TypeScript and Rust in CI (#175).
+- **infra**: ESLint and Prettier for `sdk/` and `demo/`, checked in CI.
 - **infra**: automated npm publishing on `v*` tag push, with
   `--provenance` attestation (#191).
 - **infra**: SDK and verifier contract coverage uploaded to Codecov from

@@ -90,7 +90,11 @@ test("formatProof encodes hex public signals the same as decimal ones", () => {
 test("formatVerifyingKey names the coordinate it rejects", () => {
   const vk = loadVk();
   const g2 = (row: number, col: number): string[][] => {
-    const point = [["1", "2"], ["3", "4"], ["1", "0"]];
+    const point = [
+      ["1", "2"],
+      ["3", "4"],
+      ["1", "0"]
+    ];
     point[row][col] = "bad";
     return point;
   };
@@ -102,7 +106,15 @@ test("formatVerifyingKey names the coordinate it rejects", () => {
     [{ vk_beta_2: g2(0, 1) }, "vk_beta_2.x.c1"],
     [{ vk_gamma_2: g2(1, 0) }, "vk_gamma_2.y.c0"],
     [{ vk_delta_2: g2(1, 1) }, "vk_delta_2.y.c1"],
-    [{ IC: [["1", "2", "1"], ["1", "bad", "1"]] }, "IC[1].y"]
+    [
+      {
+        IC: [
+          ["1", "2", "1"],
+          ["1", "bad", "1"]
+        ]
+      },
+      "IC[1].y"
+    ]
   ];
 
   for (const [override, label] of cases) {
@@ -253,14 +265,17 @@ test("poseidon rejects unsupported input", () => {
 const SMALL_PROOF: SnarkjsProof = {
   protocol: "groth16",
   pi_a: ["1", "2", "3"],
-  pi_b: [["4", "5"], ["6", "7"], ["8", "9"]],
+  pi_b: [
+    ["4", "5"],
+    ["6", "7"],
+    ["8", "9"]
+  ],
   pi_c: ["10", "11", "12"]
 };
 
 test("serializeProof writes the documented byte layout", () => {
   const word = (n: number): string => n.toString(16).padStart(64, "0");
-  const expected =
-    "0001" + "00000002" + Array.from({ length: 14 }, (_, i) => word(i + 1)).join("");
+  const expected = "0001" + "00000002" + Array.from({ length: 14 }, (_, i) => word(i + 1)).join("");
 
   const bytes = serializeProof(SMALL_PROOF, ["13", "14"]);
   assert.equal(Buffer.from(bytes).toString("hex"), expected);
