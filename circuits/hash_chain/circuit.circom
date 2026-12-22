@@ -10,7 +10,7 @@ include "../../node_modules/circomlib/circuits/poseidon.circom";
  */
 template HashChain(N) {
     signal input seed;
-    signal output chain_output;
+    signal input chain_output;
 
     signal hashes[N + 1];
     hashes[0] <== seed;
@@ -22,7 +22,7 @@ template HashChain(N) {
         hashes[i + 1] <== hashers[i].out;
     }
 
-    chain_output <== hashes[N];
+    chain_output === hashes[N];
 }
 
 component main {public [chain_output]} = HashChain(10);
