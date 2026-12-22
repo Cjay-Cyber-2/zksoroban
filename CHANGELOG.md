@@ -103,6 +103,9 @@ sense.
   registering a circuit's verifying key with `contracts/registry` (#219).
 - **sdk**: browser-compatible proof generation bundle, and a dual
   ESM/CJS build output for `sdk/dist`.
+- **sdk**: `npm run build:browser` prints the gzipped browser bundle size
+  and fails above the budget set in `sdk/package.json` (500 KB). CI runs
+  the same check.
 - **sdk**: opt-in retry with exponential backoff (`RetryOptions`) for
   every RPC-touching call (#233).
 - **circuits**: depth-20 Poseidon Merkle inclusion circuit (#153),
