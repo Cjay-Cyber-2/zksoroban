@@ -117,6 +117,8 @@ sense.
 - **infra**: CodeQL static analysis for TypeScript and Rust in CI (#175).
 - **infra**: automated npm publishing on `v*` tag push, with
   `--provenance` attestation (#191).
+- **infra**: SDK and verifier contract coverage uploaded to Codecov from
+  CI. `npm run test:unit -- --coverage` writes `sdk/coverage/lcov.info`.
 - **docs**: `docs/tutorial-first-proof.md` end-to-end walkthrough (#1),
   `docs/security-model.md` threat analysis, a security audit checklist
   for the verifier contract (#179), and byte-level encoding test vectors
