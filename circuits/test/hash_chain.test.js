@@ -8,8 +8,8 @@ const assert = require("assert");
 const wasm_tester = require("circom_tester").wasm;
 const { buildPoseidon } = require("circomlibjs");
 
-const REPO_ROOT = path.join(__dirname, "..", "..");
-const CIRCUIT_DIR = path.join(REPO_ROOT, "circuits", "hash_chain");
+const REPO_ROOT = path.join(__dirname, "..");
+const CIRCUIT_DIR = path.join(REPO_ROOT, "hash_chain");
 
 describe("hash_chain circuit", function () {
   this.timeout(120000);
@@ -20,7 +20,7 @@ describe("hash_chain circuit", function () {
 
   before(async function () {
     circuit = await wasm_tester(path.join(CIRCUIT_DIR, "circuit.circom"), {
-      include: [path.join(REPO_ROOT, "node_modules")]
+      include: [path.join(REPO_ROOT, "..", "node_modules")]
     });
     poseidon = await buildPoseidon();
     F = poseidon.F;
